@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopee Custom Link Pro - Khiut Tech</title>
+    <style>
+        :root {
+            --shopee-orange: #ee4d2d;
+            --shopee-bg: #f5f5f5;
+            --text-color: #333;
+            --shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: var(--shopee-bg);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            width: 100%;
+            max-width: 450px;
+            padding: 40px 30px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .logo-main {
+            width: 120px;
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            font-size: 22px;
+            color: var(--text-color);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #555;
+            margin-left: 5px;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #eee;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            outline: none;
+            background: #fafafa;
+        }
+
+        input:focus {
+            border-color: var(--shopee-orange);
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(238, 77, 45, 0.1);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--shopee-orange);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #d73211;
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-logo {
+            height: 20px;
+            filter: brightness(0) invert(1);
+        }
+
+        /* PHẦN KẾT QUẢ CÓ THỂ COPY */
+        .result-container {
+            margin-top: 30px;
+            padding: 15px;
+            background: #fff9f8;
+            border: 1px dashed var(--shopee-orange);
+            border-radius: 12px;
+            display: none;
+            cursor: pointer; /* Hiển thị bàn tay để biết là bấm được */
+            position: relative;
+            transition: background 0.2s;
+        }
+
+        .result-container:hover {
+            background: #ffebe8;
+        }
+
+        .result-container.active {
+            display: block;
+        }
+
+        #output {
+            color: var(--shopee-orange);
+            font-weight: 600;
+            font-size: 15px;
+            word-break: break-all;
+            margin-top: 5px;
+        }
+
+        .copy-hint {
+            font-size: 11px;
+            color: #999;
+            margin-top: 8px;
+            display: block;
+        }
+
+        /* Thông báo nhỏ khi copy xong */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: none;
+            z-index: 1000;
+        }
+
+        .loading-spinner {
+            display: none;
+            width: 18px;
+            height: 18px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <img src="https://deo.shopeemobile.com/shopee/shopee-affiliate-live-vn/static/img/normal-nav-logo1.e0323431.svg" alt="Shopee Logo" class="logo-main">
+        <h2>Custom Link Tool</h2>
+        <p>Tạo link tiếp thị liên kết nhanh chóng</p>
+        
+        <div class="input-group">
+            <label>Link Shopee gốc</label>
+            <input type="text" id="userInput" placeholder="Dán link sản phẩm tại đây...">
+        </div>
+        
+        <button id="sendBtn">
+            <img src="https://deo.shopeemobile.com/shopee/shopee-affiliate-live-vn/static/img/normal-nav-logo1.e0323431.svg" class="btn-logo" alt="logo">
+            <span>Custom link 25%</span>
+            <div class="loading-spinner" id="spinner"></div>
+        </button>
+        
+        <div class="result-container" id="resultContainer" title="Bấm để copy">
+            <label style="color: var(--shopee-orange); cursor: pointer;">Link của bạn (Bấm để copy):</label>
+            <div id="output">Đang đợi link...</div>
+            <span class="copy-hint">Nhấn vào ô này để sao chép link nhanh</span>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Đã sao chép vào bộ nhớ tạm!</div>
+
+    <script>
+        const btn = document.getElementById('sendBtn');
+        const input = document.getElementById('userInput');
+        const output = document.getElementById('output');
+        const resultContainer = document.getElementById('resultContainer');
+        const spinner = document.getElementById('spinner');
+        const toast = document.getElementById('toast');
+
+        // Hàm xử lý gửi dữ liệu tới n8n
+        btn.addEventListener('click', async () => {
+            const val = input.value;
+            if (!val) return alert("Bạn chưa nhập link Shopee mà!");
+
+            btn.disabled = true;
+            spinner.style.display = "block";
+            resultContainer.classList.add('active');
+            output.innerText = "Đang khởi tạo link...";
+
+            try {
+                // Nhớ dùng URL Production và Active Workflow trong n8n khi chạy thực tế
+                // Đoạn code fetch đã được thêm bảo mật
+                const response = await fetch('https://n8n.khiut-tech.site/webhook/f97118fc-6bf4-4183-9ec6-6d4357553f4d', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'X-Khiut-Key': 'KhiutTech_Secure_Auth_99_zXp2L8Qn1_56441dvDGbd' // Đây là chìa khóa bảo mật
+                    },
+                    body: JSON.stringify({ 
+                        math_expression: val 
+                    })
+                });
+
+                const data = await response.json();
+                output.innerText = data.result;
+
+            } catch (error) {
+                output.innerText = "Lỗi kết nối server!";
+            } finally {
+                btn.disabled = false;
+                spinner.style.display = "none";
+            }
+        });
+
+        // HÀM CLICK TO COPY (Chạy tốt trên cả iOS/Android/PC)
+        resultContainer.addEventListener('click', () => {
+            const textToCopy = output.innerText;
+            if (textToCopy === "Đang đợi link..." || textToCopy === "Lỗi kết nối server!") return;
+
+            // Sử dụng Clipboard API hiện đại
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                // Hiển thị thông báo "Đã copy"
+                toast.style.display = "block";
+                setTimeout(() => {
+                    toast.style.display = "none";
+                }, 2000);
+            }).catch(err => {
+                // Cách dự phòng cho trình duyệt cũ
+                const textArea = document.createElement("textarea");
+                textArea.value = textToCopy;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand("copy");
+                document.body.removeChild(textArea);
+                
+                toast.style.display = "block";
+                setTimeout(() => {
+                    toast.style.display = "none";
+                }, 2000);
+            });
+        });
+    </script>
+</body>
+</html>
